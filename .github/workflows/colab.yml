@@ -1,0 +1,39 @@
+
+name: Colab Windows Runner
+
+on:
+  workflow_dispatch:
+    inputs:
+      command:
+        description: "Windows command to run"
+        required: true
+        default: "systeminfo"
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Show Windows information
+        shell: pwsh
+        run: |
+          Write-Host "Windows runner started"
+          Get-ComputerInfo |
+            Select-Object WindowsProductName,
+                          WindowsVersion,
+                          OsArchitecture
+
+      - name: Run requested build or test command
+        shell: pwsh
+        env:
+          COMMAND: ${{ inputs.command }}
+        run: |
+          Write-Host "Running requested command"
+          Invoke-Expression $env:COMMAND
